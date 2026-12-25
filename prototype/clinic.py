@@ -238,7 +238,7 @@ class Clinic:
         if not r:
             raise Problem(404,"NOT_FOUND")
         return dict(bookingId=r["id"],slotId=r["slot_id"],clinic="Клиника № 1",doctor="Терапевт № 7",
-                    service="Первичный приём терапевта",startsAt=local(epoch(r["starts_at"])).isoformat(),
+                    service="Первичный прием терапевта",startsAt=local(epoch(r["starts_at"])).isoformat(),
                     endsAt=local(epoch(r["ends_at"])).isoformat(),priceRub=r["price_rub"],status=r["status"],
                     paymentMode=r["payment_mode"],dmsStatus=r["dms"],reasonCode=r["reason_code"],
                     decisionDueAt=local(epoch(r["decision_due_at"])).isoformat())

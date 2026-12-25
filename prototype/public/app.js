@@ -12,14 +12,14 @@ const panel=(html,cls='')=>`<section class="panel ${cls}" data-slot="card">${htm
 const accent=(label,headline,sub)=>`<div data-slot="card" data-variant="accent" class="stat"><span class="inline">${icon('icon-time')} ${label}</span><strong>${headline}</strong><p>${sub}</p></div>`
 const row=(ico,label,sub)=>`<div class="row"><div class="inline">${icon(ico)}<div><b>${label}</b><p>${sub}</p></div></div></div>`
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const price='2 500 ₽'
+const price='2 500 рублей'
 const date=t=>new Date(typeof t==='number'?t*1000:t)
 const format=(t,options)=>date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',...options})
 const time=(t,sec=false)=>format(t,{hour:'2-digit',minute:'2-digit',...(sec?{second:'2-digit'}:{})})
 const day=t=>format(t,{day:'numeric',month:'long'})
 const stamp=t=>`${day(t)}, ${time(t)}`
 const roles={'P-01':'Пациент 1','P-02':'Пациент 2','SUP-01':'Поддержка',guest:'Войти'}
-const codes={SLOT_TAKEN:'Это время уже занято. Выберите другое.',MIS_TIMEOUT:'Не удалось проверить бронь. Повторите проверку с тем же номером запроса.',NOT_FOUND:'Запись не найдена',KEY_REUSED:'Эта попытка относится к другому времени.',PAYMENT_LOCKED:'Способ оплаты больше нельзя изменить.',RESET:'Стенд сброшен. Выберите время заново.',FORBIDDEN:'Недостаточно прав',LOGIN:'Войдите в приложение',INVALID_TIME:'Можно переводить часы только вперёд в пределах двух недель.'}
+const codes={SLOT_TAKEN:'Это время уже занято. Выберите другое.',MIS_TIMEOUT:'Не удалось проверить бронь. Повторите проверку с тем же номером запроса.',NOT_FOUND:'Запись не найдена',KEY_REUSED:'Эта попытка относится к другому времени.',PAYMENT_LOCKED:'Способ оплаты больше нельзя изменить.',RESET:'Стенд сброшен. Выберите время заново.',FORBIDDEN:'Недостаточно прав',LOGIN:'Войдите в приложение',INVALID_TIME:'Можно переводить часы только вперед в пределах двух недель.'}
 let auth=JSON.parse(sessionStorage.getItem('clinicLogin')||'null')
 let revision=0, busy=false, current=null, previousFocus=null
 const warn=msg=>{errorBox.hidden=!msg;errorBox.textContent=msg||'';if(msg)errorBox.scrollIntoView({block:'nearest'})}
@@ -106,16 +106,16 @@ function drawBook(animate=true){
   const group=(name,list)=>`<div><h3>${name}</h3><div class="slots">${list.map(s=>button('time',time(s.start),s.id===selected?'default':'outline',
     `aria-pressed="${s.id===selected}" data-id="${s.id}" ${!s.available||retry?'disabled':''}`)).join('')}</div></div>`
   const left=panel(`<div class="spread"><h2>Декабрь 2026</h2><span class="hint inline">${icon('icon-time')} Время московское</span></div>
-    <div class="calendar-days" role="group" aria-label="День приёма">${dates}</div>
+    <div class="calendar-days" role="group" aria-label="День приема">${dates}</div>
     <div class="rule">${group('Первая половина дня',today.slice(0,6))}</div>${group('Вторая половина дня',today.slice(6))}
     <details class="rule"><summary class="hint">Как работает запись по ДМС?</summary><p class="hint">Клиника сразу закрепит время за вами. Страховая отдельно проверит покрытие. При отказе вы сможете выбрать оплату в клинике и сохранить запись.</p></details>`,'stack')
-  const right=item?`<aside class="stack">${accent('Ваш приём',stamp(item.start),'До '+time(item.start+1800)+' · 30 минут')}
+  const right=item?`<aside class="stack">${accent('Ваш прием',stamp(item.start),'До '+time(item.start+1800)+' · 30 минут')}
   ${panel(`<div>${row('clients','Клиника № 1','Терапевт № 7')}${row('documents','Полис ДМС · '+(auth.role==='P-01'?'POL-01':'POL-02'),'Требуется подтверждение ДМС')}</div>
     <div class="spread rule"><span class="muted">Стоимость без ДМС</span><h3>${price}</h3></div>
     ${retry?'<p class="notice">Не удалось проверить бронь. Повторите проверку, чтобы найти исходную запись.</p>':''}
     ${button('book',retry?'Повторить проверку':'Записаться по ДМС','default','class="full"')}
     <p class="hint">Оплата в клинике только с вашего согласия.</p>`,'stack')}</aside>`:panel('<h2>Свободного времени нет</h2><p class="hint">Проверьте свои записи или обновите расписание.</p>'+button('reload','Обновить'),'stack')
-  show(title('Запись к врачу','Первичный приём терапевта')+`<div class="grid">${left}${right}</div>`,animate)
+  show(title('Запись к врачу','Первичный прием терапевта')+`<div class="grid">${left}${right}</div>`,animate)
 }
 async function reserve(){
   const attempt=pending()||{key:crypto.randomUUID(),slotId:selected,generation}
@@ -137,7 +137,7 @@ async function reserve(){
     throw e
   }
 }
-const statuses={PENDING:'ДМС на проверке',PAUSED:'Проверка ДМС приостановлена',DENIED:'ДМС не согласовано',APPROVED:'Согласовано по ДМС',EXPIRED:'Срок проверки ДМС истёк',CLOSED:'Проверка закрыта'}
+const statuses={PENDING:'ДМС на проверке',PAUSED:'Проверка ДМС приостановлена',DENIED:'ДМС не согласовано',APPROVED:'Согласовано по ДМС',EXPIRED:'Срок проверки ДМС истек',CLOSED:'Проверка закрыта'}
 const resultText=c=>c.status!=='CONFIRMED'?'Запись отменена':c.paymentMode==='SELF_PAY'?'Оплата в клинике · '+price:statuses[c.dmsStatus]
 const stateBadge=c=>c.status==='CONFIRMED'?`<h2 class="inline success">${icon('icon-check')} Запись подтверждена</h2>`:'<h2>Запись отменена</h2>'
 function visits(data){
@@ -157,13 +157,13 @@ function card(c,animate=true){
   }
   const status=active&&!paid&&c.dmsStatus==='PENDING'?resultText(c)+' до '+due:resultText(c)
   const message=!active?'Время освобождено. Можно записаться заново.':paid?'Вы выбрали оплату на месте. Поздний ответ страховой не изменит ваш выбор.':help[c.dmsStatus]
-  const right=panel(`<div class="spread"><h3 class="inline">${icon('documents')} Оплата приёма</h3>${badge(paid?'В клинике':'ДМС',approved?'approved':paid||!active?'disabled':'review')}</div>
+  const right=panel(`<div class="spread"><h3 class="inline">${icon('documents')} Оплата приема</h3>${badge(paid?'В клинике':'ДМС',approved?'approved':paid||!active?'disabled':'review')}</div>
     <h2 class="${approved&&active?'success':''}">${status}</h2><p class="muted">${message}</p>
-    ${canPay?`<div class="spread rule"><span>Стоимость без ДМС</span><b>${price}</b></div>${button('pay','Перейти на платный приём','default')}`:''}
-    ${!canPay&&active&&!approved&&!paid&&date(c.startsAt)<=date(c.now)?'<p class="hint">Приём уже начался. Изменить способ оплаты нельзя.</p>':''}
+    ${canPay?`<div class="spread rule"><span>Стоимость без ДМС</span><b>${price}</b></div>${button('pay','Перейти на платный прием','default')}`:''}
+    ${!canPay&&active&&!approved&&!paid&&date(c.startsAt)<=date(c.now)?'<p class="hint">Прием уже начался. Изменить способ оплаты нельзя.</p>':''}
     <div class="rule">${link('visits','Все мои записи')}</div>`,'stack')
-  const html=title('Запись № '+c.bookingId)+`<div class="grid"><div class="stack">${accent(active?'Время приёма':'Отменённый приём',stamp(c.startsAt),'До '+time(c.endsAt)+' · 30 минут · МСК')}
-    ${panel(`${stateBadge(c)}<div>${row('clients',c.clinic,c.doctor)}${row('tasks',c.service,'Очный приём · 30 минут')}</div>`,'stack')}</div>${right}</div>`
+  const html=title('Запись № '+c.bookingId)+`<div class="grid"><div class="stack">${accent(active?'Время приема':'Отмененный прием',stamp(c.startsAt),'До '+time(c.endsAt)+' · 30 минут · МСК')}
+    ${panel(`${stateBadge(c)}<div>${row('clients',c.clinic,c.doctor)}${row('tasks',c.service,'Очный прием · 30 минут')}</div>`,'stack')}</div>${right}</div>`
   if(animate||page.dataset.content!==html){
     show(html,animate);page.dataset.content=html
   }
@@ -234,23 +234,23 @@ async function patientAction(id,target){
   }
 }
 function journal(data){
-  const events=data.events.map(e=>`<tr><td>${time(e.at,true)}</td><td>${esc(e.req)}</td><td>${e.kind}</td><td>${e.attempt||'—'}</td><td>${e.result}</td><td>${e.duration} мс</td><td>${e.next_at?time(e.next_at,true):'—'}</td></tr>`).join('')
+  const events=data.events.map(e=>`<tr><td>${time(e.at,true)}</td><td>${esc(e.req)}</td><td>${e.kind}</td><td>${e.attempt||'–'}</td><td>${e.result}</td><td>${e.duration} мс</td><td>${e.next_at?time(e.next_at,true):'–'}</td></tr>`).join('')
   return panel(`<div class="spread"><h2>События</h2>${badge('Ошибок за 5 минут · '+data.failures,data.alert?'review':'active')}</div>
     ${data.alert?'<div role="alert" class="notice"><b>Страховая недоступна</b><br>Три и более ошибки отправки за пять минут.</div>':''}
     ${events?`<div class="table-wrap" tabindex="0"><table data-slot="table"><thead><tr><th>Время МСК</th><th>Запрос</th><th>Тип</th><th>Попытка</th><th>Результат</th><th>Длительность</th><th>Далее</th></tr></thead><tbody>${events}</tbody></table></div>`:'<p class="hint">Пока нет событий. Они появятся после записи к врачу.</p>'}`,'stack')
 }
 const modes={
   auto:'Согласование через 10 секунд',manual:'Ожидание решения ведущего',deny:'Отказ через 10 секунд',
-  saved:'503 после приёма заявки',missing:'503 до приёма заявки',timeout:'Таймаут страховой',invalid:'Ошибка в запросе · 422'
+  saved:'503 после приема заявки',missing:'503 до приема заявки',timeout:'Таймаут страховой',invalid:'Ошибка в запросе · 422'
 }
 const misModes={ok:'Бронь подтверждается',lost:'Ответ потерян после брони',busy:'Время заняли перед бронью'}
 const descriptions={
-  auto:'Страховая примет заявку сразу и пришлёт одобрение через 10 секунд.',
+  auto:'Страховая примет заявку сразу и пришлет одобрение через 10 секунд.',
   manual:'Заявка будет ждать вашего решения. Можно отправить одобрение после срока.',
-  deny:'Страховая сообщит, что услуга не входит в программу. Можно выбрать платный приём.',
-  saved:'Заявка сохранена у страховой. Первая отправка и три повтора получат 503 от шлюза. Через 15 минут после паузы опрос вернёт одобрение.',
-  missing:'Все четыре отправки прервутся до приёма заявки. При опросе страховая ответит 404. Бронь останется у пациента.',
-  timeout:'Каждая попытка длится 3 секунды. После четвёртой ошибки проверка встанет на паузу.',
+  deny:'Страховая сообщит, что услуга не входит в программу. Можно выбрать платный прием.',
+  saved:'Заявка сохранена у страховой. Первая отправка и три повтора получат 503 от шлюза. Через 15 минут после паузы опрос вернет одобрение.',
+  missing:'Все четыре отправки прервутся до приема заявки. При опросе страховая ответит 404. Бронь останется у пациента.',
+  timeout:'Каждая попытка длится 3 секунды. После четвертой ошибки проверка встанет на паузу.',
   invalid:'Ошибка 422 сразу приостанавливает отправку. Проверка статуса продолжится до срока.'
 }
 function select(label,id,list,value){
@@ -277,12 +277,12 @@ function controls(data){
     const state=r.visit==='CANCELLED'?'Запись отменена':r.payment_mode==='SELF_PAY'?'Оплата в клинике':statuses[r.status]
     const open=['PENDING','PAUSED'].includes(r.status)
     return `<section class="stack"><div class="spread"><h3>${r.appointment_id} · ${r.id}</h3>${badge(state,open?'review':r.status==='APPROVED'?'done':'active')}</div>
-      <p class="hint">Отправок — ${r.post_count} из 4. ${r.received?'Заявка у страховой.':'У страховой нет заявки.'}
+      <p class="hint">Отправок – ${r.post_count} из 4. ${r.received?'Заявка у страховой.':'У страховой нет заявки.'}
       ${next?'Следующий '+r.next_action+' в '+time(next,true)+'.':''} Срок до ${time(due,true)} МСК.</p>
       <div class="actions">${['APPROVED','DENIED','cancel'].map((a,i)=>button(a,['Согласовать','Отказать','Отменить в МИС'][i],i===0?'default':i===1?'outline':'destructive',`data-id="${r.id}" ${i===2&&r.visit==='CANCELLED'?'disabled':''}`)).join('')}</div>
       ${open?`<div class="actions">${next>data.now?jump(next,'К следующему запросу'):''}${due-1>data.now?jump(due-1,'За 1 с до срока'):''}${due>data.now?jump(due,'К сроку'):''}</div>`:''}</section>`
   }).join('<div class="rule"></div>')
-  const info=panel(`<div class="spread"><h2>Заявки ДМС</h2><span class="hint">Писем — ${data.letters} · Уведомлений — ${data.notifications}</span></div>
+  const info=panel(`<div class="spread"><h2>Заявки ДМС</h2><span class="hint">Писем – ${data.letters} · Уведомлений – ${data.notifications}</span></div>
     ${requests||'<div class="hint">Создайте запись во вкладке пациента. Здесь можно будет передать решение страховой и проверить повторы.</div>'}`,'stack')
   return title('Управление показом','HLT-07 · Локальные имитации клиники и страховой')+`<div class="stack"><div class="grid">${scenario}${clock}</div>${info}${journal(data)}</div>`
 }
@@ -300,7 +300,7 @@ async function controller(animate=true){
 async function demoAction(id,target){
   let data
   if(id==='reset'){
-    openDialog('Начать заново?',`<p>Записи и журнал этого стенда будут очищены. Сценарий — «${modes[controlData().mode]}». Старт 17 декабря в 10:00.</p>
+    openDialog('Начать заново?',`<p>Записи и журнал этого стенда будут очищены. Сценарий – «${modes[controlData().mode]}». Старт 17 декабря в 10:00.</p>
       ${button('resetRun','Запустить с первой брони','default')}${button('resetPause','Запустить на паузе')}${button('close','Назад','ghost')}`)
     return
   }
